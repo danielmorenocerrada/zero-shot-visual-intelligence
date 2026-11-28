@@ -1,0 +1,28 @@
+# Datos locales
+/datasets/
+
+# Entornos virtuales
+/.venv/
+/.venv-backup-*/
+
+# Cachés de Python y de herramientas
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+
+# Artefactos de empaquetado
+/build/
+/dist/
+*.egg-info/
+
+# Configuración local
+.env
+.env.local
+Thumbs.db
+.DS_Store
