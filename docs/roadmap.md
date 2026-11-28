@@ -7,7 +7,7 @@
 Esfuerzo estimado de la fase — 2 h
 
 - [X] Crear repositorio GitHub.
-- [ ] Configurar Python, UV, PyTorch y CUDA.
+- [X] Configurar Python, UV, PyTorch y CUDA.
 - [ ] Definir interfaces comunes para los modelos.
 - [ ] Definir estructuras de entrada y salida.
 - [ ] Preparar configuración, logging y tests básicos.
