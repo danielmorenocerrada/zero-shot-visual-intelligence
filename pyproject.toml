@@ -14,11 +14,14 @@ dependencies = [
 ]
 
 [project.scripts]
-zero-shot-visual-intelligence = "zero_shot_visual_intelligence:main"
+zero-shot-visual-intelligence = "visual_intelligence:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "visual_intelligence"
 
 [tool.uv.sources]
 torch = { index = "pytorch" }

@@ -1,27 +1,27 @@
-# Arquitectura propuesta
+# Proposed Architecture
 
-Zero-Shot Visual Intelligence reúne capacidades de detección, segmentación, clasificación y búsqueda visual a partir de texto o imágenes de referencia, según la tarea.
+Zero-Shot Visual Intelligence brings together detection, segmentation, classification, and visual search capabilities based on text or reference images, depending on the task.
 
-## Principios de diseño
+## Design principles
 
-- Los modelos son intercambiables mediante interfaces comunes y estructuras de entrada y salida compartidas. Grounding DINO, SAM 2 y CLIP son las integraciones iniciales propuestas. DINOv2 es opcional.
-- Los módulos se pueden usar de forma independiente. Por ejemplo, la segmentación se puede ejecutar con cajas proporcionadas por el consumidor del módulo.
-- Los pipelines componen los módulos para flujos completos. En el flujo de detección y segmentación, el detector recibe un prompt de texto y el segmentador usa las cajas detectadas para producir máscaras por instancia.
+- Models are interchangeable through common interfaces and shared input and output structures. Grounding DINO, SAM 2, and CLIP are the proposed initial integrations. DINOv2 is optional.
+- Modules can be used independently. For example, callers can run segmentation with bounding boxes they provide.
+- Pipelines combine modules into end-to-end workflows. In the detection and segmentation workflow, the detector receives a text prompt and the segmenter uses the detected boxes to produce instance masks.
 
-## Módulos
+## Modules
 
-| Módulo | Responsabilidad prevista |
+| Module | Planned responsibility |
 | --- | --- |
-| core | Interfaces comunes y estructuras de entrada y salida. |
-| detection | Detección de objetos por texto con Grounding DINO. |
-| segmentation | Máscaras por instancia a partir de cajas con SAM 2. |
-| classification | Clasificación zero-shot con CLIP y clasificación few-shot mediante prototipos. |
-| embeddings | Extracción de representaciones de imágenes y objetos. |
-| retrieval | Búsqueda texto-imagen e imagen-imagen. |
-| annotation | Etiquetado de datasets y exportación a COCO. |
-| pipelines | Composición de módulos para flujos de trabajo completos. |
+| core | Common interfaces and input and output structures. |
+| detection | Text-prompted object detection with Grounding DINO. |
+| segmentation | Instance masks from bounding boxes with SAM 2. |
+| classification | Zero-shot classification with CLIP and prototype-based few-shot classification. |
+| embeddings | Extraction of image and object representations. |
+| retrieval | Text-to-image and image-to-image retrieval. |
+| annotation | Dataset labeling and COCO export. |
+| pipelines | Composition of modules into end-to-end workflows. |
 
-## Estructura objetivo del repositorio
+## Target repository structure
 
 ```
 zero-shot-visual-intelligence/

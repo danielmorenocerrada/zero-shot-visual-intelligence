@@ -1,93 +1,93 @@
-# Roadmap del MVP
+# MVP Roadmap
 
-**Prioridad P0.** Estimación total de 20 horas. Consulta la [arquitectura propuesta](architecture.md).
+**Priority P0.** Estimated total effort is 20 hours. See the [proposed architecture](architecture.md).
 
 ## Phase 0 — Project infrastructure
 
-Esfuerzo estimado de la fase — 2 h
+Estimated effort — 2 h
 
-- [X] Crear repositorio GitHub.
-- [X] Configurar Python, UV, PyTorch y CUDA.
-- [ ] Definir interfaces comunes para los modelos.
-- [ ] Definir estructuras de entrada y salida.
-- [ ] Preparar configuración, logging y tests básicos.
+- [X] Create the GitHub repository.
+- [X] Configure Python, uv, PyTorch, and CUDA.
+- [ ] Define common model interfaces.
+- [ ] Define input and output structures.
+- [ ] Set up configuration, logging, and basic tests.
 
 ## Phase 1 — Open-vocabulary object detection
 
-Esfuerzo estimado de la fase — 3 h
+Estimated effort — 3 h
 
-- [ ] Integrar Grounding DINO.
-- [ ] Implementar detección mediante prompts de texto.
-- [ ] Soportar múltiples categorías simultáneamente.
-- [ ] Configurar thresholds y filtrado de detecciones.
-- [ ] Visualizar bounding boxes y confidence scores.
+- [ ] Integrate Grounding DINO.
+- [ ] Implement detection using text prompts.
+- [ ] Support multiple categories in a single pass.
+- [ ] Configure thresholds and detection filtering.
+- [ ] Visualize bounding boxes and confidence scores.
 
 ## Phase 2 — Zero-shot instance segmentation
 
-Esfuerzo estimado de la fase — 2 h
+Estimated effort — 2 h
 
-- [ ] Integrar SAM 2.
-- [ ] Conectar bounding boxes del detector con el segmentador.
-- [ ] Generar máscaras por instancia.
-- [ ] Implementar visualización y extracción de objetos.
+- [ ] Integrate SAM 2.
+- [ ] Pass the detector's bounding boxes to the segmenter.
+- [ ] Generate instance masks.
+- [ ] Implement visualization and object extraction.
 
 ## Phase 3 — Visual embeddings and retrieval
 
-Esfuerzo estimado de la fase — 3 h
+Estimated effort — 3 h
 
-- [ ] Integrar CLIP y, si el tiempo lo permite, DINOv2.
-- [ ] Implementar zero-shot image classification con CLIP.
-- [ ] Extraer embeddings de imágenes y objetos.
-- [ ] Implementar búsqueda texto-imagen e imagen-imagen.
-- [ ] Implementar clasificación few-shot básica mediante prototipos.
+- [ ] Integrate CLIP and, time permitting, DINOv2.
+- [ ] Implement zero-shot image classification with CLIP.
+- [ ] Extract image and object embeddings.
+- [ ] Implement text-to-image and image-to-image retrieval.
+- [ ] Implement basic prototype-based few-shot classification.
 
 ## Phase 4 — Automatic annotation
 
-Esfuerzo estimado de la fase — 2 h
+Estimated effort — 2 h
 
-- [ ] Implementar procesamiento de datasets completos.
-- [ ] Generar anotaciones automáticamente mediante prompts.
-- [ ] Exportar anotaciones en formato COCO.
-- [ ] Permitir filtrado de predicciones por confianza.
+- [ ] Implement processing for entire datasets.
+- [ ] Generate annotations automatically from prompts.
+- [ ] Export annotations in COCO format.
+- [ ] Support filtering predictions by confidence.
 
 ## Phase 5 — Evaluation and benchmarking
 
-Esfuerzo estimado de la fase — 3 h
+Estimated effort — 3 h
 
-- [ ] Seleccionar un subconjunto de un dataset público.
-- [ ] Evaluar detección mediante precision, recall y mAP.
-- [ ] Evaluar segmentación mediante IoU y Dice.
-- [ ] Evaluar clasificación y retrieval.
-- [ ] Medir latencia y consumo de VRAM.
-- [ ] Documentar failure cases.
+- [ ] Select a subset of a public dataset.
+- [ ] Evaluate detection using precision, recall, and mAP.
+- [ ] Evaluate segmentation using IoU and Dice.
+- [ ] Evaluate classification and retrieval.
+- [ ] Measure latency and VRAM usage.
+- [ ] Document failure cases.
 
 ## Phase 6 — Interactive demo
 
-Esfuerzo estimado de la fase — 3 h
+Estimated effort — 3 h
 
-- [ ] Crear interfaz con Gradio.
-- [ ] Permitir cargar imágenes e introducir prompts.
-- [ ] Visualizar detecciones y segmentaciones.
-- [ ] Mostrar resultados de búsqueda semántica.
-- [ ] Permitir descargar predicciones.
+- [ ] Build an interface with Gradio.
+- [ ] Support image uploads and text prompts.
+- [ ] Visualize detections and segmentation masks.
+- [ ] Display semantic search results.
+- [ ] Allow users to download predictions.
 
 ## Phase 7 — Portfolio release
 
-Esfuerzo estimado de la fase — 2 h
+Estimated effort — 2 h
 
-- [ ] Escribir README en inglés.
-- [ ] Documentar arquitectura y resultados.
-- [ ] Preparar ejemplos reproducibles.
-- [ ] Grabar vídeo demostrativo de 60-90 segundos.
-- [ ] Publicar repositorio.
+- [ ] Write the README in English.
+- [ ] Document the architecture and results.
+- [ ] Prepare reproducible examples.
+- [ ] Record a 60–90 second demo video.
+- [ ] Publish the repository.
 
-## Criterios de finalización
+## Completion criteria
 
-- Detección de objetos mediante texto.
-- Segmentación automática de las detecciones.
-- Clasificación zero-shot.
-- Búsqueda semántica y visual.
-- Autoetiquetado de datasets.
-- Benchmark cuantitativo reproducible.
-- Demo interactiva funcional.
-- Repositorio público documentado en inglés.
+- Text-prompted object detection.
+- Automatic segmentation of detected objects.
+- Zero-shot classification.
+- Semantic and visual search.
+- Automatic dataset labeling.
+- Reproducible quantitative benchmark.
+- Working interactive demo.
+- Public repository with English documentation.
