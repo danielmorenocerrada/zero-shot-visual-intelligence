@@ -5,6 +5,7 @@ from pathlib import Path
 import torch
 from PIL import Image
 from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
+from transformers.feature_extraction_utils import BatchFeature
 
 from .base import InferenceEngine
 from .schemas import Detection
@@ -46,3 +47,26 @@ class GroundingDINOEngine(InferenceEngine):
     def predict(self, image: Image.Image, prompt: str) -> list[Detection]:
         """Raise until Grounding DINO prediction is implemented."""
         raise NotImplementedError("Grounding DINO prediction is not implemented yet.")
+
+    def _preprocess(self, image: Image.Image, prompt: str) -> BatchFeature:
+        """Prepare a single RGB image and text prompt for the model.
+
+        Parameters
+        ----------
+        image : PIL.Image.Image
+            RGB image at its original size.
+        prompt : str
+            Text passed to the processor as supplied. Separate candidate
+            categories with periods, for example ``apple. banana.``.
+
+        Returns
+        -------
+        BatchFeature
+            PyTorch model inputs on the engine device with a batch size of one.
+        """
+        model_inputs = self._processor(
+            images=image,
+            text=prompt,
+            return_tensors="pt",
+        )
+        return model_inputs.to(self._device)
