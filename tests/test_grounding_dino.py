@@ -16,8 +16,8 @@ from visual_intelligence.detection import grounding_dino
 class GroundingDINOEngineTest(TestCase):
     """Verify how the engine uses the processor and model."""
 
-    def test_preprocess_preserves_prompt_and_moves_inputs_to_device(self) -> None:
-        """Pass the image and prompt through and move the resulting batch."""
+    def test_preprocess_formats_prompts_and_moves_inputs_to_device(self) -> None:
+        """Pass one formatted prompt per image and move the resulting batch."""
         batch = BatchFeature({"input_ids": torch.tensor([[101, 102]])})
         with (
             TemporaryDirectory() as model_directory,
@@ -34,10 +34,13 @@ class GroundingDINOEngineTest(TestCase):
                 Path(model_directory), device="cpu"
             )
             with patch.object(batch, "to", wraps=batch.to) as move_batch:
-                model_inputs = engine._preprocess(image, "apple. banana.")
+                model_inputs = engine._preprocess([image, image], ["apple.", "banana"])
 
             load_processor.return_value.assert_called_once_with(
-                images=image, text="apple. banana.", return_tensors="pt"
+                images=[image, image],
+                text=["apple.", "banana."],
+                padding=True,
+                return_tensors="pt",
             )
             move_batch.assert_called_once_with(torch.device("cpu"))
             self.assertIs(model_inputs, batch)
@@ -70,8 +73,8 @@ class GroundingDINOEngineTest(TestCase):
             model_inputs = BatchFeature({"input_ids": input_ids})
             self.assertIs(engine._forward(model_inputs), raw_output)
 
-    def test_postprocess_scales_boxes_and_preserves_empty_results(self) -> None:
-        """Decode the batch with the processor's actual filtering and scaling."""
+    def test_predict_batch_adapts_scaled_boxes_and_preserves_empty_results(self) -> None:
+        """Run the engine with controlled outputs and actual postprocessing."""
         raw_output = grounding_dino.GroundingDinoObjectDetectionOutput(
             logits=torch.tensor([[[-10.0, 10.0, -10.0]], [[-10.0, -10.0, -10.0]]]),
             pred_boxes=torch.tensor([[[0.5, 0.5, 0.5, 0.5]]] * 2),
@@ -85,7 +88,7 @@ class GroundingDINOEngineTest(TestCase):
             ) as load_processor,
             patch.object(
                 grounding_dino.AutoModelForZeroShotObjectDetection, "from_pretrained"
-            ),
+            ) as load_model,
             Image.new("RGB", (40, 20)) as first_image,
             Image.new("RGB", (24, 48)) as second_image,
         ):
@@ -95,16 +98,26 @@ class GroundingDINOEngineTest(TestCase):
             processor.post_process_grounded_object_detection.side_effect = (
                 postprocess.__get__(processor)
             )
+            processor.return_value = BatchFeature({"input_ids": raw_output.input_ids})
+            model = load_model.return_value.to.return_value
+            model.return_value = raw_output
             engine = grounding_dino.GroundingDINOEngine(
                 Path(model_directory), device="cpu"
             )
-            results = engine._postprocess(raw_output, [first_image, second_image])
+            self.assertEqual(engine.predict_batch([], []), [])
+            with self.assertRaises(ValueError):
+                engine.predict_batch([first_image], [])
+            model.assert_not_called()
+            results = engine.predict_batch(
+                [first_image, second_image], ["apple", "banana"]
+            )
 
+        model.assert_called_once()
         self.assertEqual(len(results), 2)
-        torch.testing.assert_close(
-            results[0]["boxes"], torch.tensor([[10.0, 5.0, 30.0, 15.0]])
+        self.assertEqual(len(results[0]), 1)
+        self.assertEqual(results[0][0].bounding_box, (10.0, 5.0, 30.0, 15.0))
+        self.assertEqual(results[0][0].category, "apple")
+        self.assertAlmostEqual(
+            results[0][0].score, torch.sigmoid(torch.tensor(10.0)).item()
         )
-        self.assertEqual(results[0]["text_labels"], ["apple"])
-        self.assertEqual(results[1]["boxes"].shape, (0, 4))
-        self.assertEqual(results[1]["scores"].numel(), 0)
-        self.assertEqual(results[1]["text_labels"], [])
+        self.assertEqual(results[1], [])

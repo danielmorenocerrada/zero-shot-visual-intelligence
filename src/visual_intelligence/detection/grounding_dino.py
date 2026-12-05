@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from pathlib import Path
+from typing import cast
 
 import torch
 from PIL import Image
@@ -51,28 +52,62 @@ class GroundingDINOEngine(InferenceEngine):
     def predict_batch(
         self, images: Sequence[Image.Image], prompts: Sequence[str]
     ) -> list[list[Detection]]:
-        """Raise until Grounding DINO batch prediction is implemented."""
-        raise NotImplementedError("Grounding DINO prediction is not implemented yet.")
-
-    def _preprocess(self, image: Image.Image, prompt: str) -> BatchFeature:
-        """Prepare a single RGB image and text prompt for the model.
+        """Detect objects in one model call for a batch of image-prompt pairs.
 
         Parameters
         ----------
-        image : PIL.Image.Image
-            RGB image at its original size.
-        prompt : str
-            Text passed to the processor as supplied. Separate candidate
-            categories with periods, for example ``apple. banana.``.
+        images : sequence of PIL.Image.Image
+            RGB images at their original sizes.
+        prompts : sequence of str
+            One prompt per image. Separate candidate categories with periods.
+
+        Returns
+        -------
+        list of list of Detection
+            Detections for each image, in input order.
+
+        Raises
+        ------
+        ValueError
+            If the numbers of images and prompts differ.
+        """
+        if len(images) != len(prompts):
+            raise ValueError("Provide exactly one prompt per image.")
+        if len(images) == 0:
+            return []
+
+        model_inputs = self._preprocess(images, prompts)
+        outputs = self._forward(model_inputs)
+        results = self._postprocess(outputs, images)
+        return self._adapt_output(results)
+
+    def _preprocess(
+        self, images: Sequence[Image.Image], prompts: Sequence[str]
+    ) -> BatchFeature:
+        """Prepare RGB images and their text prompts for the model.
+
+        Parameters
+        ----------
+        images : sequence of PIL.Image.Image
+            RGB images at their original sizes.
+        prompts : sequence of str
+            One prompt per image. A final period is added when missing.
 
         Returns
         -------
         BatchFeature
-            PyTorch model inputs on the engine device with a batch size of one.
+            Batched PyTorch model inputs on the engine device.
         """
+        formatted_prompts = []
+        for prompt in prompts:
+            prompt = prompt.rstrip()
+            # A flat list of strings without periods is treated as labels for one image.
+            formatted_prompts.append(prompt if prompt.endswith(".") else f"{prompt}.")
+
         model_inputs = self._processor(
-            images=image,
-            text=prompt,
+            images=list(images),
+            text=formatted_prompts,
+            padding=True,
             return_tensors="pt",
         )
         return model_inputs.to(self._device)
@@ -121,3 +156,37 @@ class GroundingDINOEngine(InferenceEngine):
             outputs,
             target_sizes=target_sizes,
         )
+
+    def _adapt_output(
+        self, results: Sequence[dict[str, torch.Tensor | list[str]]]
+    ) -> list[list[Detection]]:
+        """Convert processor results into detections in batch order.
+
+        Parameters
+        ----------
+        results : sequence of dict
+            Processor results with box and score tensors and decoded text labels.
+
+        Returns
+        -------
+        list of list of Detection
+            Standardized detections, including an empty list for each image
+            without detections.
+        """
+        batch_detections = []
+        for result in results:
+            boxes = cast(torch.Tensor, result["boxes"]).tolist()
+            scores = cast(torch.Tensor, result["scores"]).tolist()
+            labels = cast(list[str], result["text_labels"])
+            image_detections = []
+            for box, score, label in zip(boxes, scores, labels, strict=True):
+                x_min, y_min, x_max, y_max = box
+                image_detections.append(
+                    Detection(
+                        bounding_box=(x_min, y_min, x_max, y_max),
+                        category=label,
+                        score=score,
+                    )
+                )
+            batch_detections.append(image_detections)
+        return batch_detections
