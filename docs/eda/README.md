@@ -1,13 +1,13 @@
 # Exploratory Data Analysis
 
-The EDA package inventories a labeled image directory, reports integrity findings, and summarizes class representation and image properties. The [Packeat notebook](../../notebooks/packeat_segmentation_train_discovery.ipynb) loads one directory and presents Discovery, Integrity, Class Distribution, and Image Statistics. Select the project's existing Python environment as the notebook kernel.
+The EDA package inventories a labeled image directory, reports integrity findings, and summarizes class representation, image properties, and annotation geometry. The [Packeat notebook](../../notebooks/packeat_segmentation_train_discovery.ipynb) loads one directory and presents Discovery, Integrity, Class Distribution, Image Statistics, and Annotation Statistics. Select the project's existing Python environment as the notebook kernel.
 
 ## Input and workflow
 
 ```mermaid
 flowchart TB
     accTitle: Dataset analysis workflow
-    accDescr: A dataset directory goes through the YOLO Segmentation parser into EDA, which contains four implemented analyses and three empty spaces for future modules.
+    accDescr: A dataset directory goes through the YOLO Segmentation parser into EDA, which contains five implemented analyses and two empty spaces for future modules.
 
     dataset["Dataset directory"] --> parser["YOLO Segmentation parser"]
     parser --> eda
@@ -18,17 +18,17 @@ flowchart TB
         integrity["Integrity"]
         distribution["Class Distribution"]
         statistics["Image Statistics"]
-        reserved_two["            "]
+        annotations["Annotation Statistics"]
         reserved_three["            "]
         reserved_four["            "]
 
-        discovery ~~~ reserved_two
+        discovery ~~~ annotations
         integrity ~~~ reserved_three
         distribution ~~~ reserved_four
     end
 
     classDef reserved stroke-dasharray: 5 4
-    class reserved_two,reserved_three,reserved_four reserved
+    class reserved_three,reserved_four reserved
 ```
 
 The [YOLO Segmentation parser](../../src/eda/parsers/yolo_segmentation.py) reads a flat directory with images and UTF-8 `.txt` labels side by side. It pairs files by exact filename stem. Each nonblank label row contains a non-negative integer class ID followed by at least three normalized `(x, y)` coordinate pairs.
@@ -41,6 +41,7 @@ The notebook calls `read_yolo_segmentation(directory)` once. The result contains
 | [Integrity](../../src/eda/integrity.py) | Image decoding failures, missing or ambiguous file pairings, orphan or unreadable labels, malformed rows, out-of-bounds coordinates, invalid or degenerate polygons, duplicate annotations, and images with no valid objects. | `validate_integrity(dataset, valid_class_ids=...)` |
 | [Class Distribution](../../src/eda/class_distribution.py) | Images and instances per class, two imbalance ratios, a histogram of distinct classes per image, and a class co-occurrence matrix. | `summarize_class_distribution(dataset.discovery)` |
 | [Image Statistics](../../src/eda/image_statistics.py) | Resolution, aspect ratio, original mode and channels, brightness, contrast, and RGB distribution. | `summarize_image_statistics(dataset.discovery.image_paths)` |
+| [Annotation Statistics](../../src/eda/annotation_statistics.py) | Object size, aspect ratio, instance density, box overlap, spatial distribution, and mask geometry. | `summarize_annotation_statistics(dataset, integrity_report, image_statistics)` |
 
 Integrity findings include the relevant file and, where available, the one-based annotation line. Pass an authoritative collection of class IDs to enable the membership check. The Packeat notebook defaults to `None`, which marks that check as unevaluated. `validate_integrity` returns findings and leaves the input files and discovery inventory intact.
 
@@ -66,6 +67,18 @@ An accepted row belongs to an unambiguously paired image, meets the parser's row
 | RGB distribution | Normalize each of the 256-bin channel histograms by the pixel count of its image, then average the normalized histograms with equal weight per image. |
 
 Pixel statistics use the first frame and Pillow's standard 8-bit conversion. Transparency is composited over white. Files that fail to decode are listed separately and excluded from the aggregates.
+
+## How to read the annotation statistics
+
+| Statistic | Counting rule |
+| --- | --- |
+| Object size and aspect ratio | Divide box area by image area, and box width in pixels by height in pixels. Both histograms use a logarithmic horizontal scale. A ratio of 1 represents a square box. |
+| Instance density | Count valid instances per image. A readable, empty label contributes zero. Images with partly valid labels contribute their valid rows. |
+| Object overlap | Compare every unordered pair of boxes within each image, across all classes. Intersection over union (IoU) is the intersection area divided by the union area. The overlapping share uses all evaluated pairs. The IoU histogram uses positive overlaps. |
+| Spatial distribution | Count each bounding-box center once on a 20 × 20 grid of normalized image coordinates with its origin at the top left. |
+| Mask geometry | Measure polygon area in square pixels and as a fraction of image area, perimeter in pixels, vertex count without the optional repeated closing point, and the fraction of box area occupied by the polygon. |
+
+Annotation Statistics uses Image Statistics for the stored image dimensions and Integrity for file and row exclusions. Each rejected row in a readable, unambiguously paired label is counted once, including duplicate occurrences after the first. The coverage summary lists unreadable images, missing or unreadable labels, ambiguous pairings, and nonempty labels with every row rejected. Images excluded from density also contribute no geometry or overlap measurements. Box overlap can indicate crowding. Assessing occlusion requires additional evidence.
 
 ## Current scope
 
