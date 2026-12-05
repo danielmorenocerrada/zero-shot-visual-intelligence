@@ -1,5 +1,6 @@
 """Load a local Grounding DINO checkpoint for object detection."""
 
+from collections.abc import Sequence
 from pathlib import Path
 
 import torch
@@ -47,8 +48,10 @@ class GroundingDINOEngine(InferenceEngine):
             use_safetensors=True,
         ).to(self._device)
 
-    def predict(self, image: Image.Image, prompt: str) -> list[Detection]:
-        """Raise until Grounding DINO prediction is implemented."""
+    def predict_batch(
+        self, images: Sequence[Image.Image], prompts: Sequence[str]
+    ) -> list[list[Detection]]:
+        """Raise until Grounding DINO batch prediction is implemented."""
         raise NotImplementedError("Grounding DINO prediction is not implemented yet.")
 
     def _preprocess(self, image: Image.Image, prompt: str) -> BatchFeature:
