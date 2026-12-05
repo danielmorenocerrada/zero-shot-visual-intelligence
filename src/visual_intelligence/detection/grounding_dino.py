@@ -6,6 +6,9 @@ import torch
 from PIL import Image
 from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
 from transformers.feature_extraction_utils import BatchFeature
+from transformers.models.grounding_dino.modeling_grounding_dino import (
+    GroundingDinoObjectDetectionOutput,
+)
 
 from .base import InferenceEngine
 from .schemas import Detection
@@ -70,3 +73,21 @@ class GroundingDINOEngine(InferenceEngine):
             return_tensors="pt",
         )
         return model_inputs.to(self._device)
+
+    @torch.inference_mode()
+    def _forward(
+        self, model_inputs: BatchFeature
+    ) -> GroundingDinoObjectDetectionOutput:
+        """Run Grounding DINO on a preprocessed image and prompt.
+
+        Parameters
+        ----------
+        model_inputs : BatchFeature
+            Preprocessed image and text tensors on the engine device.
+
+        Returns
+        -------
+        GroundingDinoObjectDetectionOutput
+            Raw model output, including classification logits and box proposals.
+        """
+        return self._model(**model_inputs, return_dict=True)
