@@ -94,3 +94,30 @@ class GroundingDINOEngine(InferenceEngine):
             Raw model output, including classification logits and box proposals.
         """
         return self._model(**model_inputs, return_dict=True)
+
+    def _postprocess(
+        self,
+        outputs: GroundingDinoObjectDetectionOutput,
+        images: Sequence[Image.Image],
+    ) -> list[dict[str, torch.Tensor | list[str]]]:
+        """Filter proposals, decode labels, and scale boxes for the batch.
+
+        Parameters
+        ----------
+        outputs : GroundingDinoObjectDetectionOutput
+            Raw model output for the batch, including input token IDs.
+        images : sequence of PIL.Image.Image
+            Images at their original sizes, in model input order.
+
+        Returns
+        -------
+        list of dict
+            Processor results in input order, including scores, text labels,
+            and boxes in original-image pixels in ``xyxy`` format. Images
+            without detections have empty fields at their original positions.
+        """
+        target_sizes = [(image.height, image.width) for image in images]
+        return self._processor.post_process_grounded_object_detection(
+            outputs,
+            target_sizes=target_sizes,
+        )
