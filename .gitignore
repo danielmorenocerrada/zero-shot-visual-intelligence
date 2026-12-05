@@ -1,6 +1,9 @@
 # Datos locales
 /datasets/
 
+# Models
+/models/
+
 # Entornos virtuales
 /.venv/
 /.venv-backup-*/
